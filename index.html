@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2025 by anonymous (http://jsbin.com/vebekimupu/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEVENTEEN 成員介紹</title>
+
+  <!-- DaisyUI + Tailwind：用來快速建立版面與美化 UI -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Charts：用來讀取 Google 試算表資料 -->
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+</head>
+<body
+  class="p-6 text-white bg-cover bg-center bg-fixed"
+  style="background-image: url('https://www.pixelstalk.net/wp-content/uploads/images7/Seventeen-Wallpaper-Desktop.jpg');"
+>
+  <h1 class="text-3xl font-bold mb-6 text-center">SEVENTEEN</h1>
+
+  <!-- ================== 輪播區 ================== -->
+<div
+  class="bg-black/30 backdrop-blur-md p-6 rounded-xl shadow-2xl
+         flex items-center justify-center
+         bg-cover bg-center"
+  style="background-image: url('https://t4.ftcdn.net/jpg/02/01/91/53/360_F_201915398_SQBmS16UbAS5Mc5tNr7GDtzL9pnxntz6.jpg');"
+>
+      <!-- 輪播圖片本體 -->
+  <img
+    id="slideshow"
+    class="w-[600px] h-[340px] object-contain rounded-lg"
+  />
+</div>
+  <!-- ================== 團體介紹文字 ================== -->
+    <div class="max-w-3xl mx-auto mt-4 p-4 bg-blue-400 rounded-xl shadow-md">
+  <p class="text-center text-white-100 leading-relaxed">
+    SEVENTEEN 是由 PLEDIS Entertainment 推出的 13 人韓國男子團體，團體名字「SEVENTEEN」寓意為「13名成員+3個分隊+1個整體」。
+    以「自給自足偶像」聞名，成員親自參與音樂製作與舞蹈編排，並分為 Hip-Hop、Vocal、Performance 三個小分隊，展現高度完成度的舞台魅力。
+  </p>
+</div>
+</div>
+  <!-- ================== 成員卡片區 ================== -->
+  <div class="mb-12">
+    <h2 class="text-2xl font-bold mb-4 text-center">成員卡片</h2>
+        <!-- 排序按鈕 -->
+    <div class="mb-4 space-x-2 text-center">
+      <button id="ascBtn" class="btn btn-accent">年齡升序（年輕 → 年長）</button>
+      <button id="descBtn" class="btn btn-accent">年齡降序（年長 → 年輕）</button>
+    </div>
+        <!-- 成員卡片容器 -->
+    <div id="memberList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </div>
+  <!-- ================== 精選影片 ================== -->
+  <div class="mb-12 max-w-[1414px] mx-auto">
+    <h2 class="text-2xl font-bold mb-4 text-center">精選影片</h2>
+    <div id="newsTable"></div>
+  </div>
+
+  <!-- ================== 成員詳細 Modal ================== -->
+  <dialog id="memberModal" class="modal">
+    <div class="modal-box max-w-md text-center space-y-3 bg-blue-800 text-white">
+      <img id="modalImg" class="w-full aspect-[3/4] object-cover rounded-xl shadow-2xl" />
+      <h3 id="modalName" class="text-xl font-bold"></h3>
+      <p id="modalRealName" class="text-gray-200"></p>
+      <div class="flex justify-center gap-4 text-sm">
+        <div><strong>國籍</strong><p id="modalNationality"></p></div>
+        <div><strong>生日</strong><p id="modalBirth"></p></div>
+        <div><strong>身高</strong><p id="modalHeight"></p></div>
+      </div>
+      <p id="modalTeam" class="font-medium"></p>
+      <p id="modalDesc" class="text-sm"></p>
+      <div class="modal-action justify-center">
+        <button class="btn btn-primary" onclick="document.getElementById('memberModal').close()">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================== 最喜歡成員投票區 ================== -->
+  <div class="mb-12 max-w-3xl mx-auto p-6 bg-blue-200 shadow-lg rounded-xl">
+    <h2 class="text-2xl font-bold mb-4 text-center">選出你最喜歡的成員</h2>
+
+    <label class="form-control w-full">
+      <div class="label">
+        <span class="label-text text-white"></span>
+      </div>
+      <select id="favoriteSelect" class="select select-bordered bg-blue-400 text-white">
+        <option disabled selected>請選擇你最喜歡的成員</option>
+      </select>
+    </label>
+
+    <!-- 🔸 成員圖片預覽 -->
+    <div class="mt-6 flex justify-center">
+      <img id="favPreview" class="w-48 h-64 object-cover rounded-xl shadow-lg hidden">
+    </div>
+
+    <div class="text-center mt-6">
+      <button id="submitFav" class="btn btn-primary">送出</button>
+    </div>
+
+    <p id="favResult" class="text-center mt-4 font-semibold hidden"></p>
+  </div>
+
+  <script>
+        // ================== Google 表單設定 ==================
+    // 設定 Google 表單送出網址
+    const FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSdR_z0e7UbGiTosic0V0Q7SPp8MD_OjYC_IkyBCXS-wYxf5LQ/formResponse";
+        // 對應 Google 表單中「最喜歡成員」的欄位 ID
+    const ENTRY_FAVORITE = "entry.739462255";
+ // ================== 輪播圖片資料 ==================
+    // 儲存所有輪播圖片的網址     
+    const slideshowImages = [
+ "https://phinf.wevpstatic.net/MjAyNDAyMDZfNTQg/MDAxNzA3MjA5NzczMDkx.xXtvyeUNElMfl6gOJyZwvggrtgDqTszygPrigVfuDXgg.ufY21C8Ei-5YsWM1IauOEggh6CzcVHY355ZW9MLiw2kg.PNG/4519639527764157079055390-5f10-4b4f-adc5-51a20108b5a3.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfNzUg/MDAxNzA3MjA5NzY4NDQy.qHW97RNfv62yXlqtJnl2jDYH-NaseNBvh6AB1Kk9HpUg.5njcmL2laATHDVjAZVVfMctVjZWzXtj6nlij5870sYcg.PNG/465914554271586543d607047-bb19-4037-8149-932180377238.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMTY5/MDAxNzA3MjA5NzU4NDc4.ZmMtNuwLNgScCG_9_lgJARWkLOQzPvHOlq2QGKCWFPUg.0spnhPOC6_Jsr3daYME7mN23kKRRqkRtcmE73l01I9Ig.PNG/1745064249965211066fa205d-a58d-49da-8e60-1f822e0750d0.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMTAw/MDAxNzA3MjA5NzU0NTMy.eNTa5ocomVQv8adD2vrcN5AhZizrzuZ17D4-hrsxJMwg.AVkyl6GwpjVoF1m7Bn2CYmPK9KfwkJ88xqV7I14HDNwg.PNG/45196376708822045d267f496-cb6a-45a7-bfd3-38d15aeee04b.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMTU5/MDAxNzA3MjA5NzUwMTA0.R4L32qQZFsp383LIgCnHrZYyzEhX8WPEJ1-uMjYR6lgg.L1OL8PgT1oCfmI6cU7NxSBSHIngwYYCl8HATvazN-Vog.PNG/45196372286650363e8b508a5-0af1-4e41-9493-8de1c160c6ba.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMjEw/MDAxNzA3MjA5NzQ2MTgx.a0PYgJGQKsdXxTdN_uZG3jL2sV14r64GofxEglYIkFIg.yhkVmsGswO-mIUm6aDQZ1c8Zmh-pVm7_8PhUUXRSIZog.PNG/465914332508822768df6f9fe-d17d-4501-92f2-9cd7db579651.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMjUx/MDAxNzA3MjA5NzQxNDE4.VEVin_hDsEEZGET7JQeuXmngeyt2YTE0JvxPe4OoeXIg.u243IsUhJxky4cgrQL_RMECHedX5nvnAA5NcEIrgvrQg.PNG/45196363632590117d5e208e3-7be1-4a95-ba71-06ea9083ff2f.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfNTgg/MDAxNzA3MjA5NzM5NTIz.TXo3cWXT-PPDx8s8YuSuaSI90Se0uHhP_7po_B3lZVQg.QfAPSYVyEBVDCLK1BuNLNCtdoR3wmSnwBRIt9J7th4Yg.PNG/174506235143968894164d7d9-81de-40d6-ad8f-c3ae12059fd0.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMjYg/MDAxNzA3MjA5NzEwMDk0.-eCCUsiSIftsG_rMqweB0d0O6ltl5jyN4kKgeEz_iFYg.G5eUYJf5F8mZ1dje8Z4vY7XgH-1ktOF0jNz85_c_04wg.PNG/17450594135119675804b14e1-e16b-4d04-8e69-53d599b9b026.png?type=w1414",
+  "https://phinf.wevpstatic.net/MjAyNDAyMDZfMTY0/MDAxNzA3MjA5NzA2NDYw.Tj_EHbasBpy9v7oE3_WdERtXai948fXZc2Z61Dh8YVEg.Jfvjov7__-6N15YOyUXNClBYnt11HKBt6-SfblTt6A4g.PNG/174505905113604334cb96f50-7866-4bd4-91ce-152e2b49c1ad.png?type=w1414"
+];
+     // 記錄目前輪播圖片索引
+    let slideIndex = 0;
+    // 取得輪播圖片元素
+    const slideshow = document.getElementById("slideshow");
+   // 頁面載入時顯示第一張圖片
+    slideshow.src = slideshowImages[0];
+   // 每 1.5 秒切換圖片，形成輪播效果
+    setInterval(() => {
+      slideIndex = (slideIndex + 1) % slideshowImages.length;
+      slideshow.src = slideshowImages[slideIndex];
+    }, 1500);
+    // ================== 成員資料 ==================
+    // 建立 SEVENTEEN 成員的完整資料陣列    
+    const members = [
+      { name: "S.Coups", realName: "崔勝哲", age: 29, birth: "1995-08-08", height: "178 cm", nationality: "韓國", team: "隊長、Hip-Hop Team", desc: "SEVENTEEN 總隊長，可靠的精神支柱。", img: "https://m.media-amazon.com/images/I/61e+2IBnEpL._UF1000,1000_QL80_.jpg" },
+      { name: "Jeonghan", realName: "尹淨漢", age: 29, birth: "1995-10-04", height: "178 cm", nationality: "韓國", team: "Vocal Team", desc: "外表天使，內心小惡魔的魅力代表。", img: "https://dispatch.cdnser.be/cms-content/uploads/2024/04/18/23983a3f-ac75-428e-b130-78b0a3f8a90c.jpeg" },
+      { name: "Joshua", realName: "洪知秀", age: 29, birth: "1995-12-30", height: "178 cm", nationality: "美國", team: "Vocal Team", desc: "溫暖的嗓音與親和力，Vocal Team 的靈魂。", img: "https://pbs.twimg.com/media/EnreQ-dVgAEE2O1.jpg" },
+      { name: "Jun", realName: "文俊輝", age: 29, birth: "1996-06-10", height: "182 cm", nationality: "中國", team: "Performance Team", desc: "舞蹈實力出眾，表演隊核心成員。", img: "https://kmonstar.com/cdn/shop/files/A_56666d3b-146d-4082-a867-aedf8a4fe158.png?v=1712889141&width=390" },
+      {
+        name: "Hoshi", realName: "全順榮 (권순영)", age: 29,
+        birth: "1996-06-15", height: "178 cm", nationality: "韓國",
+        team: "Performance Team Leader", desc: "隊內舞蹈組長，帶領表演隊舞台爆發力。",
+        img: "https://m.media-amazon.com/images/I/615v261qZXL.jpg"
+      },
+      {
+        name: "Wonwoo", realName: "全圓佑 (전원우)", age: 28,
+        birth: "1996-07-17", height: "183 cm", nationality: "韓國",
+        team: "Hip-Hop Team", desc: "冷靜且深情的 Hip-Hop Team 成員。",
+        img: "https://preview.redd.it/240719-wonwoo-for-arena-homme-korea-august-2024-issue-v0-jghqpzm3yfdd1.jpg?width=640&crop=smart&auto=webp&s=485425061ae94c8d2e3088dd195f890affd4b7f9"
+      },
+      {
+        name: "Woozi", realName: "李知勳 (이지훈)", age: 28,
+        birth: "1996-11-22", height: "166 cm", nationality: "韓國",
+        team: "Vocal Team Leader、製作人", desc: "製作人兼主唱，Vocal Team 靈魂人物。",
+        img: "https://phinf.wevpstatic.net/MjAyNTAyMjZfMTMg/MDAxNzQwNTM3NjgyNDgy.XiZaeRmw2hlS5GokpxZ4KjrdJkGPm5CAKynUenlcyZcg.9i_kGvJAgTZwe8pm-ULs9Rg_lVorleXtws9kS6vn4C0g.JPEG/ce8af02b-320f-4fef-b071-c3e4ab2f339f.jpeg?type=w1414"
+      },
+      {
+        name: "DK", realName: "李碩珉(이석민)", age: 28,
+        birth: "1997-02-18", height: "179 cm", nationality: "韓國",
+        team: "Vocal Team", desc: "活力十足的主唱，舞台笑容殺手。",
+        img: "https://baro7.com/cdn/shop/files/allure-2025-august-cover-seventeen-dk-type-a-best-kpop-store-4958448.jpg?v=1753175370"
+      },
+      {
+        name: "Mingyu", realName: "金玟奎 (김민규)", age: 28,
+        birth: "1997-04-06", height: "187 cm", nationality: "韓國",
+        team: "Hip-Hop Team", desc: "隊內高挑帥氣的 Hip-Hop 成員，擅長 rap。",
+        img: "https://s.eslite.com/b2b/newItem/2025/07/18/2455_123601198_932_mainCoverImage1.jpg"
+      },
+      {
+        name: "The8", realName: "徐明浩 (서명호)", age: 27,
+        birth: "1997-11-07", height: "179 cm", nationality: "中國",
+        team: "Performance Team", desc: "舞蹈多才多藝，精通中國舞蹈元素。",
+        img: "https://m.media-amazon.com/images/I/5105GZsX3ZL._AC_UF894,1000_QL80_.jpg"
+      },
+      {
+        name: "Seungkwan", realName: "夫勝寬 (부승관)", age: 27,
+        birth: "1998-01-16", height: "174 cm", nationality: "韓國",
+        team: "Vocal Team", desc: "搞笑擔當，Vocal Team 實力派主唱。",
+        img: "https://wimg.mk.co.kr/news/cms/202510/27/news-p.v1.20251027.b9cad99d1ea048509c048a9c61c56f2d_P1.jpg"
+      },
+      {
+        name: "Vernon", realName: "崔瀚率 (최한솔)", age: 27,
+        birth: "1998-02-18", height: "180 cm", nationality: "美國",
+        team: "Hip-Hop Team", desc: "充滿魅力的 Rapper，舞台自信十足。",
+        img: "https://preview.redd.it/240201-vernon-for-gq-korea-february-2024-issue-digital-cover-v0-8myn8gxz6yfc1.jpeg?auto=webp&s=979fdf30f30f616a121922f419385ffabeccb0e8"
+      },
+      {
+        name: "Dino", realName: "李燦 (이찬)", age: 26,
+        birth: "1999-02-11", height: "174 cm", nationality: "韓國",
+        team: "Performance Team", desc: "表演隊最年輕成員，舞蹈實力突出。",
+        img: "https://choicemusicla.com/cdn/shop/products/dnb.jpg?v=1625859074&width=700"
+      }
+    ];
+
+    const container = document.getElementById("memberList");
+    const ascBtn = document.getElementById("ascBtn");
+    const descBtn = document.getElementById("descBtn");
+// ================== 成員 Modal ==================
+    // 點擊卡片時顯示成員詳細資訊
+    function openModal(m) {
+      document.getElementById("modalImg").src = m.img;
+      document.getElementById("modalName").textContent = m.name;
+      document.getElementById("modalRealName").textContent = "本名：" + m.realName;
+      document.getElementById("modalNationality").textContent = m.nationality;
+      document.getElementById("modalBirth").textContent = m.birth;
+      document.getElementById("modalHeight").textContent = m.height;
+      document.getElementById("modalTeam").textContent = "隊裡位置：" + m.team;
+      document.getElementById("modalDesc").textContent = m.desc;
+      document.getElementById("memberModal").showModal();
+    }
+// ================== 成員卡片渲染 ==================
+    // 將成員資料動態顯示成卡片
+    function renderMembers(list) {
+  container.innerHTML = "";
+  list.forEach((m, index) => {
+    container.innerHTML += `
+      <a href="member.html?id=${index}"
+         target="_blank"
+         class="card shadow-xl cursor-pointer hover:scale-105 duration-300 bg-blue-600 text-white">
+        <figure>
+          <img class="w-full aspect-[3/4] object-cover rounded-xl" src="${m.img}">
+        </figure>
+        <div class="card-body text-center">
+          <h2 class="card-title font-bold text-xl">${m.name}</h2>
+        </div>
+      </a>
+    `;
+  });
+}
+    // ================== 排序功能 ==================
+    renderMembers(members);
+     // 年齡由小到大排序
+    ascBtn.addEventListener("click", () => { members.sort((a,b) => a.age-b.age); renderMembers(members); });
+    // 年齡由大到小排序
+    descBtn.addEventListener("click", () => { members.sort((a,b) => b.age-a.age); renderMembers(members); });
+// ------------------- 精選影片表格 -------------------
+  google.charts.load('current', {'packages':['corechart']});
+google.charts.setOnLoadCallback(initNews);
+
+function initNews() {
+  var SHEET_ID = '1MIouomPnVC0ZKeOaCrUUwk1utMPQEkP1kd7TYFN6VnY';
+  var SHEET_NAME = '工作表1';
+
+  var baseUrl = 'https://docs.google.com/spreadsheets/d/' +
+                SHEET_ID +
+                '/gviz/tq?sheet=' +
+                encodeURIComponent(SHEET_NAME);
+
+  var query = new google.visualization.Query(baseUrl);
+  query.setQuery('select *');
+  query.send(showNewsTable);
+}
+
+function showNewsTable(response) {
+  var data = response.getDataTable();
+  var rows = data.getNumberOfRows();
+  var html = "";
+
+  html += '<table class="table table-zebra w-full">';
+  html += '<thead><tr><th>圖片</th><th>標題</th><th>連結</th></tr></thead><tbody>';
+
+  for (var r = 1; r < rows; r++) {
+    var title = data.getFormattedValue(r, 0);
+    var img = data.getFormattedValue(r, 1);
+    var link = data.getFormattedValue(r, 2); // YouTube 影片連結
+
+    if (!img) img = "https://picsum.photos/seed/news" + r + "/120/80";
+
+    html += '<tr>' +
+              '<td><img class="w-32 rounded" src="' + img + '" alt="' + title + '"></td>' +
+              '<td>' + title + '</td>' +
+              '<td><a href="' + link + '" target="_blank" class="btn btn-sm btn-primary">觀看影片</a></td>' +
+            '</tr>';
+  }
+
+  html += '</tbody></table>';
+  document.getElementById("newsTable").innerHTML = html;
+}
+
+
+    // ------------------- 最喜歡的成員投票功能 -------------------
+    const favSelect = document.getElementById("favoriteSelect");
+    const favBtn = document.getElementById("submitFav");
+    const favResult = document.getElementById("favResult");
+    const favPreview = document.getElementById("favPreview");
+
+    members.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.name;
+      opt.textContent = m.name;
+      favSelect.appendChild(opt);
+    });
+
+   favBtn.addEventListener("click", () => {
+  if (favSelect.value === "請選擇成員") {
+    favResult.textContent = "請先選擇一位成員！";
+    favResult.className = "text-red-600 text-center mt-4 font-semibold";
+    favResult.style.backgroundColor = ""; // 移除背景
+    favResult.classList.remove("hidden");
+    return;
+  }
+
+  const selectedMember = members.find(m => m.name === favSelect.value);
+  let bgColor = "bg-gray-700"; 
+  if (selectedMember.team.includes("Hip-Hop")) bgColor = "bg-black";
+  else if (selectedMember.team.includes("Vocal")) bgColor = "bg-yellow-500";
+  else if (selectedMember.team.includes("Performance")) bgColor = "bg-green-600";
+
+  favResult.textContent = "你已成功送出最喜歡的成員：「" + favSelect.value + "」！";
+  
+  // 設定背景顏色 + 文字白色
+  favResult.className = `text-white text-center mt-4 font-semibold ${bgColor} p-4 rounded-xl`;
+  favResult.classList.remove("hidden");
+     const formData = new FormData();
+  formData.append(ENTRY_FAVORITE, favSelect.value);
+
+  fetch(FORM_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: formData
+  });
+});
+
+  </script>
+
+</body>
+</html>

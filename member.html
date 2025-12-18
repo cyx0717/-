@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>成員介紹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-8">
+
+  <div id="content" class="max-w-xl mx-auto text-center"></div>
+
+  <script>
+    const members = [
+      { name: "S.Coups", realName: "崔勝哲", age: 29, birth: "1995-08-08", height: "178 cm", nationality: "韓國", team: "隊長、Hip-Hop Team", desc: "SEVENTEEN 總隊長，可靠的精神支柱。", img: "https://m.media-amazon.com/images/I/61e+2IBnEpL._UF1000,1000_QL80_.jpg" },
+      { name: "Jeonghan", realName: "尹淨漢", age: 29, birth: "1995-10-04", height: "178 cm", nationality: "韓國", team: "Vocal Team", desc: "外表天使，內心小惡魔的魅力代表。", img: "https://dispatch.cdnser.be/cms-content/uploads/2024/04/18/23983a3f-ac75-428e-b130-78b0a3f8a90c.jpeg" },
+      { name: "Joshua", realName: "洪知秀", age: 29, birth: "1995-12-30", height: "178 cm", nationality: "美國", team: "Vocal Team", desc: "溫暖的嗓音與親和力，Vocal Team 的靈魂。", img: "https://pbs.twimg.com/media/EnreQ-dVgAEE2O1.jpg" },
+      { name: "Jun", realName: "文俊輝", age: 29, birth: "1996-06-10", height: "182 cm", nationality: "中國", team: "Performance Team", desc: "舞蹈實力出眾，表演隊核心成員。", img: "https://kmonstar.com/cdn/shop/files/A_56666d3b-146d-4082-a867-aedf8a4fe158.png?v=1712889141&width=390" },
+      {
+        name: "Hoshi", realName: "全順榮 (권순영)", age: 29,
+        birth: "1996-06-15", height: "178 cm", nationality: "韓國",
+        team: "Performance Team Leader", desc: "隊內舞蹈組長，帶領表演隊舞台爆發力。",
+        img: "https://m.media-amazon.com/images/I/615v261qZXL.jpg"
+      },
+      {
+        name: "Wonwoo", realName: "全圓佑 (전원우)", age: 28,
+        birth: "1996-07-17", height: "183 cm", nationality: "韓國",
+        team: "Hip-Hop Team", desc: "冷靜且深情的 Hip-Hop Team 成員。",
+        img: "https://preview.redd.it/240719-wonwoo-for-arena-homme-korea-august-2024-issue-v0-jghqpzm3yfdd1.jpg?width=640&crop=smart&auto=webp&s=485425061ae94c8d2e3088dd195f890affd4b7f9"
+      },
+      {
+        name: "Woozi", realName: "李知勳 (이지훈)", age: 28,
+        birth: "1996-11-22", height: "166 cm", nationality: "韓國",
+        team: "Vocal Team Leader、製作人", desc: "製作人兼主唱，Vocal Team 靈魂人物。",
+        img: "https://phinf.wevpstatic.net/MjAyNTAyMjZfMTMg/MDAxNzQwNTM3NjgyNDgy.XiZaeRmw2hlS5GokpxZ4KjrdJkGPm5CAKynUenlcyZcg.9i_kGvJAgTZwe8pm-ULs9Rg_lVorleXtws9kS6vn4C0g.JPEG/ce8af02b-320f-4fef-b071-c3e4ab2f339f.jpeg?type=w1414"
+      },
+      {
+        name: "DK", realName: "李碩珉(이석민)", age: 28,
+        birth: "1997-02-18", height: "179 cm", nationality: "韓國",
+        team: "Vocal Team", desc: "活力十足的主唱，舞台笑容殺手。",
+        img: "https://baro7.com/cdn/shop/files/allure-2025-august-cover-seventeen-dk-type-a-best-kpop-store-4958448.jpg?v=1753175370"
+      },
+      {
+        name: "Mingyu", realName: "金玟奎 (김민규)", age: 28,
+        birth: "1997-04-06", height: "187 cm", nationality: "韓國",
+        team: "Hip-Hop Team", desc: "隊內高挑帥氣的 Hip-Hop 成員，擅長 rap。",
+        img: "https://s.eslite.com/b2b/newItem/2025/07/18/2455_123601198_932_mainCoverImage1.jpg"
+      },
+      {
+        name: "The8", realName: "徐明浩 (서명호)", age: 27,
+        birth: "1997-11-07", height: "179 cm", nationality: "中國",
+        team: "Performance Team", desc: "舞蹈多才多藝，精通中國舞蹈元素。",
+        img: "https://m.media-amazon.com/images/I/5105GZsX3ZL._AC_UF894,1000_QL80_.jpg"
+      },
+      {
+        name: "Seungkwan", realName: "夫勝寬 (부승관)", age: 27,
+        birth: "1998-01-16", height: "174 cm", nationality: "韓國",
+        team: "Vocal Team", desc: "搞笑擔當，Vocal Team 實力派主唱。",
+        img: "https://wimg.mk.co.kr/news/cms/202510/27/news-p.v1.20251027.b9cad99d1ea048509c048a9c61c56f2d_P1.jpg"
+      },
+      {
+        name: "Vernon", realName: "崔瀚率 (최한솔)", age: 27,
+        birth: "1998-02-18", height: "180 cm", nationality: "美國",
+        team: "Hip-Hop Team", desc: "充滿魅力的 Rapper，舞台自信十足。",
+        img: "https://preview.redd.it/240201-vernon-for-gq-korea-february-2024-issue-digital-cover-v0-8myn8gxz6yfc1.jpeg?auto=webp&s=979fdf30f30f616a121922f419385ffabeccb0e8"
+      },
+      {
+        name: "Dino", realName: "李燦 (이찬)", age: 26,
+        birth: "1999-02-11", height: "174 cm", nationality: "韓國",
+        team: "Performance Team", desc: "表演隊最年輕成員，舞蹈實力突出。",
+        img: "https://choicemusicla.com/cdn/shop/products/dnb.jpg?v=1625859074&width=700"
+      }
+    ];
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const m = members[id];
+
+    document.getElementById("content").innerHTML = `
+      <img src="${m.img}" class="mx-auto w-64 rounded-xl mb-4">
+      <h1 class="text-3xl font-bold mb-2">${m.name}</h1>
+      <p>${m.desc}</p>
+      <a href="index.html" class="btn btn-primary mt-6">回首頁</a>
+    `;
+  </script>
+</body>
+</html>
